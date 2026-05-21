@@ -1,6 +1,38 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * =============================================================================
+ * HILL CIPHER PAGE — quick reminder (so you don’t forget)
+ * =============================================================================
+ *
+ * WHAT THIS FILE IS
+ *   A simple web page for the Hill cipher: 2×2 matrix, alphabet A–Z = 0–25,
+ *   all math is done modulo 26.
+ *
+ * USER FLOW
+ *   Form: Encrypt or Decrypt + text + 4-letter key (e.g. HILL).
+ *   • Text: non-letters are stripped; only A–Z count.
+ *   • If length is odd after cleaning, we pad with X (one X) so we have pairs.
+ *
+ * ENCRYPT vs DECRYPT (same math, different matrix)
+ *   • Encrypt:  ciphertext = K × plaintext_block   (mod 26), for each pair of letters.
+ *   • Decrypt:  plaintext  = K⁻¹ × ciphertext_block (mod 26).
+ *   We build K from the 4 letters, then for decrypt we replace K with invMatrix2Mod26(K).
+ *
+ * FUNCTIONS (bottom to top of the “math stack”)
+ *   cleanAZ        — keep only A–Z (uppercase).
+ *   mod26          — result in range 0..25 (handles negatives).
+ *   invMod26       — modular inverse of a number mod 26 (needed for det⁻¹ and thus K⁻¹).
+ *   keyToMatrix2   — 4 letters → 2×2 matrix [[a,b],[c,d]] row by row.
+ *   invMatrix2Mod26— inverse of that 2×2 matrix mod 26 (fails if det has no inverse mod 26).
+ *   hill2          — loop pairs, multiply matrix × vector, output letters.
+ *
+ * REMEMBER FOR YOUR REPORT / DEFENSE
+ *   Decryption only works if the key matrix is invertible modulo 26 (gcd(det,26)=1).
+ * =============================================================================
+ */
+
 require_once __DIR__ . '/../../common/layout.php';
 
 function cleanAZ(string $s): string { return preg_replace('/[^A-Z]/', '', strtoupper($s)) ?? ''; }
